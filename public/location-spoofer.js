@@ -819,6 +819,9 @@
       var headers = ($response && $response.headers) ? $response.headers : {};
       delete headers["Content-Encoding"];
       delete headers["content-encoding"];
+      delete headers["Transfer-Encoding"];
+      delete headers["transfer-encoding"];
+      headers["Content-Type"] = "application/octet-stream";
       headers["Content-Length"] = String(bodyBytes.length);
       headers["X-Location-Spoofer"] = "active";
       headers["X-Location-Spoofer-Wifi"] = String(wifiCount);
@@ -837,7 +840,13 @@
           passThrough();
           return;
         }
-
+        if (rawBody.length >= 2 && rawBody[0] === 0x1f && rawBody[1] === 0x8b) {
+          var unzipped = ByteUtils.toUint8Array($utils.ungzip(rawBody));
+          if (!unzipped || unzipped.length < 2) {
+            throw new Error("gzip decompression failed");
+          }
+          rawBody = unzipped;
+        }
         var result = spoofAppleResponse(rawBody, activeConfig);
         if (activeConfig.debug) {
           console.log("[Location Spoofer] Patched " + result.wifiCount + " Wi-Fi, " + result.cellCount + " Cell. Format: " + result.kind);
