@@ -826,7 +826,6 @@
 
       $done({
         response: {
-          status: 200,
           headers: headers,
           body: bodyBytes
         }
