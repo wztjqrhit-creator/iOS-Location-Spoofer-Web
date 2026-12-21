@@ -825,10 +825,8 @@
       headers["X-Location-Spoofer-Cell"] = String(cellCount);
 
       $done({
-        response: {
           headers: headers,
           body: bodyBytes
-        }
       });
     }
 
